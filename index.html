@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+ <title>Безопасная площадка — игра-тест</title>
+ <style>
+   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+   body {
+     background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+     min-height: 100vh;
+     display: flex;
+     justify-content: center;
+     align-items: center;
+     padding: 16px;
+     color: #1e293b;
+   }
+   .app {
+     width: 100%;
+     max-width: 460px;
+     background: #ffffff;
+     border-radius: 24px;
+     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+     padding: 24px;
+     text-align: center;
+     position: relative;
+     overflow: hidden;
+   }
+   .badge {
+     display: inline-block;
+     background: #e0f2fe;
+     color: #0369a1;
+     font-weight: 700;
+     font-size: 13px;
+     padding: 6px 14px;
+     border-radius: 999px;
+     margin-bottom: 14px;
+   }
+   .icon-hero {
+     font-size: 64px;
+     line-height: 1;
+     margin-bottom: 12px;
+     display: block;
+   }
+   h1 {
+     font-size: 26px;
+     line-height: 1.25;
+     color: #0f172a;
+     margin-bottom: 10px;
+   }
+   p.subtitle {
+     font-size: 15px;
+     color: #475569;
+     line-height: 1.5;
+     margin-bottom: 24px;
+   }
+   .btn {
+     width: 100%;
+     border: none;
+     border-radius: 16px;
+     padding: 16px 20px;
+     font-size: 16px;
+     font-weight: 700;
+     cursor: pointer;
+     transition: transform 0.1s ease, background 0.2s ease;
+   }
+   .btn:active { transform: scale(0.98); }
+   .btn-primary {
+     background: #0284c7;
+     color: #ffffff;
+     box-shadow: 0 6px 16px rgba(2, 132, 199, 0.3);
+   }
+   .btn-primary:hover { background: #0369a1; }
+ 
+   .progress-wrap {
+     width: 100%;
+     height: 8px;
+     background: #e2e8f0;
+     border-radius: 999px;
+     overflow: hidden;
+     margin-bottom: 18px;
+   }
+   .progress-bar {
+     height: 100%;
+     width: 0%;
+     background: #0284c7;
+     transition: width 0.3s ease;
+   }
+   .meta {
+     display: flex;
+     justify-content: space-between;
+     font-size: 13px;
+     font-weight: 600;
+     color: #64748b;
+     margin-bottom: 10px;
+   }
+   .question-text {
+     font-size: 19px;
+     font-weight: 700;
+     line-height: 1.35;
+     margin-bottom: 20px;
+     color: #0f172a;
+   }
+   .options {
+     display: flex;
+     flex-direction: column;
+     gap: 10px;
+     margin-bottom: 16px;
+   }
+   .option-btn {
+     width: 100%;
+     text-align: left;
+     background: #f8fafc;
+     border: 2px solid #e2e8f0;
+     border-radius: 14px;
+     padding: 14px 16px;
+     font-size: 15px;
+     font-weight: 600;
+     color: #1e293b;
+     cursor: pointer;
+     transition: all 0.15s ease;
+   }
+   .option-btn:hover:not(:disabled) { border-color: #0284c7; background: #f0f9ff; }
+   .option-btn.correct {
+     background: #dcfce7;
+     border-color: #16a34a;
+     color: #14532d;
+   }
+   .option-btn.wrong {
+     background: #fee2e2;
+     border-color: #dc2626;
+     color: #7f1d1d;
+   }
+   .feedback {
+     font-size: 14px;
+     line-height: 1.45;
+     padding: 12px 14px;
+     border-radius: 12px;
+     margin-bottom: 16px;
+     text-align: left;
+     display: none;
+   }
+   .feedback.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+   .feedback.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+ 
+   .screen { display: none; }
+   .screen.active { display: block; }
+   .score-circle {
+     width: 110px;
+     height: 110px;
+     border-radius: 50%;
+     background: #e0f2fe;
+     color: #0369a1;
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     align-items: center;
+     margin: 0 auto 16px;
+     font-weight: 800;
+     font-size: 28px;
+     border: 4px solid #0284c7;
+   }
+   .score-circle span { font-size: 12px; font-weight: 600; color: #475569; }
+   .footer-note {
+     margin-top: 16px;
+     font-size: 12px;
+     color: #94a3b8;
+   }
+ </style>
+</head>
+<body>
+ <div class="app">
+   <!-- Экран старта -->
+   <div id="start-screen" class="screen active">
+     <div class="badge">Мини-игра • 2 минуты</div>
+     <span class="icon-hero">🛝</span>
+     <h1>Безопасная площадка</h1>
+     <p class="subtitle">Проверь, знаешь ли ты правила поведения на горке, качелях и турниках. Выбирай правильные действия и зарабатывай баллы!</p>
+     <button class="btn btn-primary" onclick="startGame()">Начать игру</button>
+     <div class="footer-note">Отлично подходит для детей и родителей</div>
+   </div>
+ 
+   <!-- Экран вопроса -->
+   <div id="quiz-screen" class="screen">
+     <div class="meta">
+       <span id="q-counter">Вопрос 1 из 6</span>
+       <span id="q-score">Очки: 0</span>
+     </div>
+     <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+     <span class="icon-hero" id="q-icon">🛝</span>
+     <div class="question-text" id="q-text">Текст вопроса</div>
+     <div class="options" id="options-box"></div>
+     <div class="feedback" id="feedback-box"></div>
+     <button class="btn btn-primary" id="next-btn" style="display:none;" onclick="nextQuestion()">Дальше</button>
+   </div>
+ 
+   <!-- Экран результата -->
+   <div id="result-screen" class="screen">
+     <div class="badge">Игра завершена!</div>
+     <div class="score-circle">
+       <div id="final-score">0/6</div>
+       <span>баллов</span>
+     </div>
+     <h1 id="result-title">Отличный результат!</h1>
+     <p class="subtitle" id="result-desc"></p>
+     <button class="btn btn-primary" onclick="startGame()">Пройти ещё раз</button>
+     <div class="footer-note">Берегите себя на прогулке!</div>
+   </div>
+ </div>
+ 
+ <script>
+   const questions = [
+     {
+       icon: "🛝",
+       text: "Как правильно спускаться с горки?",
+       options: [
+         { text: "Вниз головой на животе — так быстрее!", ok: false },
+         { text: "Сидя, ногами вперёд, держась за бортики", ok: true },
+         { text: "Стоя на ногах, как на сёрфе", ok: false }
+       ],
+       explain: "Спускаться нужно только сидя и ногами вперёд — так можно безопасно притормозить и не удариться головой."
+     },
+     {
+       icon: "🪜",
+       text: "Внизу горки ещё не ушёл другой ребёнок. Твои действия?",
+       options: [
+         { text: "Подождать, пока он отойдёт в сторону", ok: true },
+         { text: "Съехать сразу, чтобы он быстрее ушёл", ok: false },
+         { text: "Подняться снизу вверх по желобу", ok: false }
+       ],
+       explain: "Всегда жди, пока предыдущий ребёнок отойдёт от горки, и никогда не забирайся по самому скату."
+     },
+     {
+       icon: "🪁",
+       text: "Как безопасно обходить работающие качели?",
+       options: [
+         { text: "Пробежать прямо перед ними, пока они летят вверх", ok: false },
+         { text: "Подойти поближе, чтобы посмотреть на друзей", ok: false },
+         { text: "Обходить их далеко сзади или спереди", ok: true }
+       ],
+       explain: "Качели на скорости очень опасны. Обходи их на безопасном расстоянии — минимум 1,5–2 метра."
+     },
+     {
+       icon: "🧣",
+       text: "На тебе куртка с длинным шарфом или капюшоном со шнурками. Что важно сделать?",
+       options: [
+         { text: "Ничего, они не мешают", ok: false },
+         { text: "Заправить шарф и убрать длинные шнурки внутрь", ok: true },
+         { text: "Специально завязать их на узел за горкой", ok: false }
+       ],
+       explain: "Шнурки, шарфы и лямки могут зацепиться за выступающие детали горки или качелей — это одна из самых частых причин травм."
+     },
+     {
+       icon: "🌧️",
+       text: "Только что прошёл сильный дождь, площадка мокрая. Можно ли лазить по турникам?",
+       options: [
+         { text: "Да, так даже интереснее!", ok: false },
+         { text: "Лучше подождать, пока всё высохнет", ok: true },
+         { text: "Можно, если залезть повыше", ok: false }
+       ],
+       explain: "Мокрые перекладины и ступеньки очень скользкие — легко сорваться и получить ушиб или перелом."
+     },
+     {
+       icon: "⚠️",
+       text: "Ты заметил сломанную доску или торчащий гвоздь на площадке. Что делать?",
+       options: [
+         { text: "Отойти и сразу рассказать взрослым", ok: true },
+         { text: "Попробовать починить самому", ok: false },
+         { text: "Продолжать играть рядом", ok: false }
+       ],
+       explain: "Если оборудование сломано, играть на нём нельзя. Сразу предупреди родителей или воспитателей."
+     }
+   ];
+ 
+   let current = 0;
+   let score = 0;
+   let answered = false;
+ 
+   const startScreen = document.getElementById("start-screen");
+   const quizScreen = document.getElementById("quiz-screen");
+   const resultScreen = document.getElementById("result-screen");
+ 
+   function showScreen(el) {
+     [startScreen, quizScreen, resultScreen].forEach(s => s.classList.remove("active"));
+     el.classList.add("active");
+   }
+ 
+   function startGame() {
+     current = 0;
+     score = 0;
+     showScreen(quizScreen);
+     renderQuestion();
+   }
+ 
+   function renderQuestion() {
+     answered = false;
+     const q = questions[current];
+     document.getElementById("q-counter").textContent = `Вопрос ${current + 1} из ${questions.length}`;
+     document.getElementById("q-score").textContent = `Очки: ${score}`;
+     document.getElementById("progress-bar").style.width = `${(current / questions.length) * 100}%`;
+     document.getElementById("q-icon").textContent = q.icon;
+     document.getElementById("q-text").textContent = q.text;
+ 
+     const optionsBox = document.getElementById("options-box");
+     optionsBox.innerHTML = "";
+     const feedback = document.getElementById("feedback-box");
+     feedback.style.display = "none";
+     feedback.className = "feedback";
+     document.getElementById("next-btn").style.display = "none";
+ 
+     q.options.forEach(opt => {
+       const btn = document.createElement("button");
+       btn.className = "option-btn";
+       btn.textContent = opt.text;
+       btn.onclick = () => selectOption(btn, opt.ok, q.explain);
+       optionsBox.appendChild(btn);
+     });
+   }
+ 
+   function selectOption(btn, isOk, explain) {
+     if (answered) return;
+     answered = true;
+ 
+     const allBtns = document.querySelectorAll(".option-btn");
+     allBtns.forEach(b => b.disabled = true);
+ 
+     const q = questions[current];
+     const feedback = document.getElementById("feedback-box");
+ 
+     if (isOk) {
+       score++;
+       btn.classList.add("correct");
+       feedback.classList.add("ok");
+       feedback.textContent = "Верно! " + explain;
+     } else {
+       btn.classList.add("wrong");
+       // Подсветим правильный вариант
+       q.options.forEach((opt, i) => {
+         if (opt.ok) allBtns[i].classList.add("correct");
+       });
+       feedback.classList.add("err");
+       feedback.textContent = "Опасно! " + explain;
+     }
+ 
+     document.getElementById("q-score").textContent = `Очки: ${score}`;
+     feedback.style.display = "block";
+     document.getElementById("next-btn").style.display = "block";
+   }
+ 
+   function nextQuestion() {
+     current++;
+     if (current < questions.length) {
+       renderQuestion();
+     } else {
+       showResult();
+     }
+   }
+ 
+   function showResult() {
+     document.getElementById("progress-bar").style.width = "100%";
+     showScreen(resultScreen);
+     document.getElementById("final-score").textContent = `${score}/${questions.length}`;
+ 
+     const title = document.getElementById("result-title");
+     const desc = document.getElementById("result-desc");
+ 
+     if (score === questions.length) {
+       title.textContent = "Знаток безопасности!";
+       desc.textContent = "Идеальный результат! Ты отлично знаешь, как весело и безопасно играть на площадке.";
+     } else if (score >= 4) {
+       title.textContent = "Очень хорошо!";
+       desc.textContent = "Ты знаешь почти все правила, но пару моментов стоит запомнить — попробуй пройти ещё раз без ошибок!";
+     } else {
+       title.textContent = "Нужно потренироваться";
+       desc.textContent = "На площадке легко получить травму по невнимательности. Сыграй ещё раз и запомни правильные ответы!";
+     }
+   }
+ </script>
+</body>
+</html>
+ 
